@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flavorfind — Recipe Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="mesh-bg" aria-hidden="true">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="11" cy="11" r="9.5" stroke="url(#g1)" stroke-width="1.6"/>
+            <path d="M11 6v5l3.2 2" stroke="url(#g1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="g1" x1="1" y1="1" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FF6A4D"/>
+                <stop offset="1" stop-color="#FFB648"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-name">Flavorfind</span>
+      </div>
+      <a class="topbar-link" href="https://www.themealdb.com/api.php" target="_blank" rel="noopener">Powered by TheMealDB</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="hero-eyebrow">Search · Discover · Cook</p>
+      <h1 class="hero-title">What's in the <span class="grad-text">fridge</span> tonight?</h1>
+      <p class="hero-sub">Search thousands of recipes by name or by a single ingredient you already have.</p>
+
+      <div class="search-hero">
+        <div class="mode-toggle" role="tablist" aria-label="Search mode">
+          <button class="mode-btn active" data-mode="name" role="tab" aria-selected="true">By name</button>
+          <button class="mode-btn" data-mode="ingredient" role="tab" aria-selected="false">By ingredient</button>
+          <span class="mode-glider" id="modeGlider" aria-hidden="true"></span>
+        </div>
+
+        <div class="search-shell">
+          <svg class="search-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="6.5" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M17 17l-4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Try “carbonara” or “tacos”…"
+            autocomplete="off"
+            aria-label="Search recipes"
+          >
+          <span class="typing-dot" id="typingDot" aria-hidden="true"></span>
+        </div>
+        <p class="status-line" id="statusLine" aria-live="polite">Type a dish or ingredient to begin.</p>
+      </div>
+    </section>
+
+    <section class="results-wrap">
+      <div id="loadingState" class="state-block loading-state" hidden>
+        <div class="orb-spinner" aria-hidden="true"></div>
+        <p class="mono-status">Blending your search…</p>
+      </div>
+
+      <div id="emptyState" class="state-block empty-state" hidden>
+        <div class="state-icon">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="19" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 5"/>
+            <path d="M16 30c2.5-6 5-6 8-6s5.5 0 8 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="19" cy="19" r="1.6" fill="currentColor"/>
+            <circle cx="29" cy="19" r="1.6" fill="currentColor"/>
+          </svg>
+        </div>
+        <p class="mono-status">No recipes matched</p>
+        <p class="state-sub">Nothing turned up for that search. Try a different name or ingredient.</p>
+      </div>
+
+      <div id="errorState" class="state-block error-state" hidden>
+        <div class="state-icon error-icon">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 9 L42 37 H6 Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <line x1="24" y1="20" x2="24" y2="29" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="24" cy="33" r="1.6" fill="currentColor"/>
+          </svg>
+        </div>
+        <p class="mono-status">Couldn't reach the kitchen</p>
+        <p class="state-sub">TheMealDB isn't responding right now. Give it a moment and try again.</p>
+        <button id="retryBtn" class="retry-btn">Try again</button>
+      </div>
+
+      <div id="resultsGrid" class="results-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <div id="detailOverlay" class="overlay" hidden>
+    <div class="overlay-scrim" id="overlayScrim"></div>
+    <article class="cook-panel" id="cookPanel" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <button class="close-btn" id="closeBtn" aria-label="Close recipe">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="cook-panel-inner" id="cookPanelInner">
+        <!-- injected -->
+      </div>
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <p>Built with HTML, CSS &amp; JavaScript · Data via <a href="https://www.themealdb.com/api.php" target="_blank" rel="noopener">TheMealDB API</a></p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
